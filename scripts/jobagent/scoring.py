@@ -6,10 +6,13 @@ technical_skills    35  weighted profile skills found in title+JD, primary-stack
                         bonus, penalty when the role's main stack is not yours
 experience          10  years required vs your years (unknown = neutral 7)
 seniority           10  senior/lead = 10, mid = 8, staff/principal = 5, junior/manager = 2
-remote_eligibility  20  eligible 20, likely 14, unclear 8 (restricted -> excluded)
-salary              10  >= minimum 10, straddles 8, unknown 5, below 0 (flagged)
-employment_type      5  full-time/contract 5, unknown 4, part-time 2, internship 0
-title_relevance      5  matches a priority title family
+remote_eligibility  20  eligible (remote PK / Lahore on-site) 20, likely 14, relocation 12,
+                        unclear 8 (restricted / on-site outside Lahore -> excluded)
+salary              10  >= floor 10, straddles 8, unknown 5, below 0 (flagged). Floors:
+                        remote USD 1,200/mo, local PKR 200k/mo, hourly USD 10/hr;
+                        Punjab government jobs exempt
+employment_type      5  full-time/contract/part-time/freelance 5, unknown 4, internship 0
+title_relevance      5  priority title 5, secondary (QA/SDET, data) 3
 domain_interest      5  FinTech / Healthcare / Trading / Gaming / AI mentioned
 
 Technical gate: technical_skills < 10 caps the total at 40, < 18 caps it at 60,
@@ -18,7 +21,10 @@ so a matching title / worldwide location cannot carry a job whose stack is not y
 import hashlib
 import re
 
-FX_TO_USD = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "CAD": 0.73, "AUD": 0.66}
+FX_TO_USD = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "CAD": 0.73, "AUD": 0.66, "AED": 0.272, "SAR": 0.267, "PKR": 1 / 280.0}
+_CUR = r"\$|usd|us\$|€|eur|£|gbp|pkr|rs\.?|aed|sar"
+_CUR_MAP = {"$": "USD", "usd": "USD", "us$": "USD", "€": "EUR", "eur": "EUR", "£": "GBP", "gbp": "GBP",
+            "pkr": "PKR", "rs": "PKR", "rs.": "PKR", "aed": "AED", "sar": "SAR"}
 
 
 def _has(text, phrase):
@@ -58,8 +64,49 @@ def title_allowed(title, search):
     return any(x in t for x in search["title_include"])
 
 
+def _relocation_offered(desc, rules):
+    if any(n in desc for n in rules.get("relocation_negations", [])):
+        return False
+    return any(p in desc for p in rules.get("relocation_phrases", []))
+
+
 def classify_location(job, search):
-    """Returns (eligibility, reason). eligibility in eligible|likely|unclear|restricted|not_remote."""
+    """Returns (eligibility, reason).
+
+    eligibility: eligible | likely | relocation | unclear | restricted | not_remote
+    Priority (profile): remote open to Pakistan > Lahore on-site/hybrid > other PK cities remote-only
+    > international remote accepting Pakistan > relocation roles.
+    """
+    rules = search["location_rules"]
+    loc = (job.get("location") or "").lower().strip()
+    desc = (job.get("description") or "").lower()
+    title = (job.get("title") or "").lower()
+    onsite = job.get("remote") is False or re.search(r"\b(on-?site|hybrid|in-office|office-based)\b", title + " " + loc)
+    remote_loc = re.search(r"\bremote\b", loc) or job.get("remote") is True
+    home = rules.get("home_city", "lahore")
+    pk_city = next((c for c in rules.get("pakistan_cities", []) if _has(loc, c)), None)
+    if pk_city or _has(loc, "pakistan"):
+        if _has(loc, home):
+            return "eligible", "Lahore (%s)" % ("remote" if remote_loc and not onsite else "on-site/hybrid OK")
+        if pk_city and onsite and not remote_loc:
+            return "not_remote", "on-site in %s (outside Lahore: remote only)" % pk_city.title()
+        return "eligible", "Pakistan: %s" % (job.get("location") or "")[:40]
+
+    # country in the title ("Senior Engineer (Argentina)") overrides a generic "Anywhere" label
+    for place in rules["restricted_places"]:
+        if len(place) > 3 and _has(title, place) and not _has(title, "pakistan"):
+            elig, reason = "restricted", "title names %s" % place.title()
+            break
+    else:
+        elig, reason = _classify_remote(job, search)
+    # relocation roles (priority 5): only when the limit is the place, not a citizenship/clearance rule
+    if (elig == "not_remote" or reason.startswith("location limited")) and _relocation_offered(desc, rules):
+        return "relocation", "%s, but offers relocation/visa" % reason
+    return elig, reason
+
+
+def _classify_remote(job, search):
+    """Remote-eligibility for non-Pakistan locations."""
     rules = search["location_rules"]
     loc = (job.get("location") or "").lower().strip()
     desc = (job.get("description") or "").lower()
@@ -113,8 +160,8 @@ def classify_location(job, search):
 # ------------------------------------------------------------------ salary
 
 _SAL_RE = re.compile(
-    r"(?P<cur>\$|usd|us\$|€|eur|£|gbp)\s?(?P<a>\d{1,3}(?:[,\.]\d{3})+|\d+(?:\.\d+)?)\s?(?P<ak>k)?"
-    r"(?:\s?(?:-|–|—|to)\s?(?:\$|usd|us\$|€|eur|£|gbp)?\s?(?P<b>\d{1,3}(?:[,\.]\d{3})+|\d+(?:\.\d+)?)\s?(?P<bk>k)?)?"
+    r"(?<![a-z])(?P<cur>" + _CUR + r")\s?(?P<a>\d{1,3}(?:[,\.]\d{3})+|\d+(?:\.\d+)?)\s?(?P<ak>k)?"
+    r"(?:\s?(?:-|–|—|to)\s?(?:" + _CUR + r")?\s?(?P<b>\d{1,3}(?:[,\.]\d{3})+|\d+(?:\.\d+)?)\s?(?P<bk>k)?)?"
     r"(?P<tail>[^.\n]{0,25})",
     re.I,
 )
@@ -136,7 +183,7 @@ def parse_salary_text(text):
         tail = (m.group("tail") or "").lower()
         if re.match(r"\s?(m\b|mm\b|million|billion|bn\b)", tail):
             continue
-        cur = {"$": "USD", "usd": "USD", "us$": "USD", "€": "EUR", "eur": "EUR", "£": "GBP", "gbp": "GBP"}[m.group("cur").lower()]
+        cur = _CUR_MAP[m.group("cur").lower()]
         a = _to_num(m.group("a"), m.group("ak"))
         b = _to_num(m.group("b"), m.group("bk")) if m.group("b") else a
         if m.group("b") and m.group("bk") and not m.group("ak") and a < 1000:
@@ -144,7 +191,9 @@ def parse_salary_text(text):
         lo, hi = min(a, b), max(a, b)
         if hi < 5:
             continue
-        if re.search(r"(hour|hr\b|/h\b|hourly)", tail) or hi < 300:
+        if cur == "PKR":
+            mult, period = (1.0, "monthly") if hi < 1500000 else (1 / 12.0, "yearly")
+        elif re.search(r"(hour|hr\b|/h\b|hourly)", tail) or hi < 300:
             mult, period = 160.0, "hourly"
         elif re.search(r"(month|/mo|monthly|pm\b)", tail) or hi < 20000:
             mult, period = 1.0, "monthly"
@@ -247,7 +296,7 @@ def score_job(job, profile, search):
 
     # remote eligibility (20)
     elig, reason = classify_location(job, search)
-    bd["remote_eligibility"] = {"eligible": 20, "likely": 14, "unclear": 8}.get(elig, 0)
+    bd["remote_eligibility"] = {"eligible": 20, "likely": 14, "relocation": 12, "unclear": 8}.get(elig, 0)
     for w in search["location_rules"].get("timezone_warnings", []):
         if w in desc:
             flags.append("timezone: '%s'" % w)
@@ -256,16 +305,25 @@ def score_job(job, profile, search):
 
     # salary (10)
     smin, smax, snote = salary_month(job)
-    floor = profile["min_salary_usd_month"]
-    if smax is None:
+    sal = profile["salary"]
+    local = elig == "eligible" and (reason.startswith("Lahore") or reason.startswith("Pakistan")) or "PKR" in snote
+    floor = sal["min_pkr_month_local"] / float(sal["pkr_per_usd"]) if local else sal["min_usd_month_remote"]
+    floor_txt = "PKR %s/mo" % format(sal["min_pkr_month_local"], ",") if local else "USD %s/mo" % sal["min_usd_month_remote"]
+    if any(k in text for k in sal.get("exempt_keywords", [])):
+        bd["salary"] = 10  # Punjab government: apply regardless of salary
+        flags.append("Punjab govt job (salary rule exempt)")
+    elif smax is None:
         bd["salary"] = 5
+    elif "hourly" in snote and smax / 160.0 < sal["min_usd_hour"]:
+        bd["salary"] = 0
+        flags.append("hourly below USD %s/hr" % sal["min_usd_hour"])
     elif smin >= floor:
         bd["salary"] = 10
     elif smax >= floor:
         bd["salary"] = 8
     else:
         bd["salary"] = 0
-        flags.append("salary below USD %s/mo" % floor)
+        flags.append("salary below %s" % floor_txt)
 
     # employment type (5)
     et = " ".join([job.get("employment_type") or "", title, desc[:1500]])
@@ -273,17 +331,22 @@ def score_job(job, profile, search):
         bd["employment_type"] = 0
     elif re.search(r"full[- ]?time|permanent|contract|contractor|freelance|b2b", job.get("employment_type") or ""):
         bd["employment_type"] = 5
-    elif re.search(r"part[- ]?time", et) and not re.search(r"full[- ]?time", et):
-        bd["employment_type"] = 2
-    elif re.search(r"full[- ]?time|contract", et):
+    elif re.search(r"full[- ]?time|part[- ]?time|contract|freelance|hourly", et):  # all accepted
         bd["employment_type"] = 5
     else:
         bd["employment_type"] = 4
 
     # title relevance (5)
-    fams = [r"full[- ]?stack", r"node", r"back[- ]?end", r"react|next\.?js|front[- ]?end", r"\bai\b|llm|machine learning|automation",
+    fams = [r"full[- ]?stack", r"node", r"back[- ]?end", r"react|next\.?js|front[- ]?end", r"\bai\b|llm|automation",
             r"tech(nical)? lead|lead (developer|engineer)", r"software (engineer|developer)|javascript|typescript"]
-    bd["title_relevance"] = 5 if any(re.search(f, title) for f in fams) else (2 if re.search(r"engineer|developer", title) else 0)
+    fams += [r"\bmern\b|\bmean\b", r"team lead", r"\bmcp\b|agent"]
+    secondary = [r"\bqa\b|sdet|test automation|quality assurance|automation test", r"data (analyst|scientist)"]
+    if any(re.search(f, title) for f in fams):
+        bd["title_relevance"] = 5
+    elif any(re.search(f, title) for f in secondary):
+        bd["title_relevance"] = 3  # secondary targets
+    else:
+        bd["title_relevance"] = 2 if re.search(r"engineer|developer", title) else 0
 
     # domain interest (5)
     bd["domain_interest"] = 5 if any(_has(text, d) for d in profile.get("domain_keywords", [])) else 0
