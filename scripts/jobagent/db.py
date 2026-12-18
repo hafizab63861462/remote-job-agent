@@ -55,7 +55,16 @@ def connect():
     con = sqlite3.connect(str(DB_PATH))
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    have = {r[1] for r in con.execute("PRAGMA table_info(jobs)")}
+    for col, typ in TRACKER_COLUMNS:
+        if col not in have:  # migrate older databases in place
+            con.execute("ALTER TABLE jobs ADD COLUMN %s %s" % (col, typ))
     return con
+
+
+# application tracker ("sheet") columns
+TRACKER_COLUMNS = (("applied_on", "TEXT"), ("resume_used", "TEXT"), ("salary_asked", "TEXT"),
+                   ("follow_up_on", "TEXT"), ("applied_via", "TEXT"))
 
 
 def get_by_key_or_url(con, key, url_c):

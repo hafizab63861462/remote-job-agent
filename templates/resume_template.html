@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- ATS-friendly: single column, real text (no images/tables/columns), standard headings, system fonts.
+     The application-assistant fills this from config/master_resume.md for each job. Never edit the master. -->
+<html lang="en"><head><meta charset="utf-8"><title>{{NAME}} - Resume</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.35; color: #111; }
+  h1 { font-size: 18pt; margin: 0; } .contact { margin: 2px 0 8px; }
+  h2 { font-size: 11.5pt; text-transform: uppercase; border-bottom: 1px solid #444; margin: 12px 0 4px; padding-bottom: 2px; }
+  h3 { font-size: 10.5pt; margin: 8px 0 0; } .meta { font-style: italic; margin: 0 0 2px; }
+  ul { margin: 2px 0 0 16px; padding: 0; } li { margin: 1px 0; } p { margin: 2px 0; }
+</style></head><body>
+<h1>{{NAME}}</h1>
+<p class="contact">{{TITLE}} | {{LOCATION}} | {{EMAIL}} | {{PHONE}} | {{LINKEDIN}} | {{PORTFOLIO}}</p>
+<h2>Summary</h2><p>{{SUMMARY}}</p>
+<h2>Skills</h2><p>{{SKILLS}}</p>
+<h2>Experience</h2>
+<!-- repeat per role -->
+<h3>{{ROLE}} - {{COMPANY}}</h3><p class="meta">{{DATES}} | {{LOCATION_OR_REMOTE}}</p>
+<ul><li>{{BULLET}}</li></ul>
+<h2>Education</h2><p>{{DEGREE}}, {{SCHOOL}} ({{DATES}})</p>
+</body></html>

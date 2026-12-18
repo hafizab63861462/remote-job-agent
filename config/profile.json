@@ -1,54 +1,493 @@
 {
-  "_comment": "Your persistent profile. Edit here once; every skill and script reads it. Keep it accurate: drafts never invent facts that are not here or in config/cv.md.",
-  "name": "",
-  "headline": "Senior Full Stack Software Engineer (Node.js / React / Next.js / TypeScript) | AI Engineering",
+  "_comment": "Scoring profile (public). Personal facts, contact details and form answers live in config/me.md (gitignored). Drafts never invent facts that are not in config/me.md or config/master_resume.md.",
+  "headline": "Associate Senior Team Lead / Full Stack Developer (React, Next.js, Node.js, NestJS, TypeScript) | Payments | AI integration & MCP",
   "years_experience": 5,
   "location": {
     "country": "Pakistan",
-    "timezone": "Asia/Karachi (UTC+5)",
-    "open_to_relocation": false
+    "city": "Lahore",
+    "timezone": "Asia/Karachi (PKT, UTC+5); full overlap with US Eastern hours, night shifts OK",
+    "open_to_relocation": true,
+    "relocation_preference": "Europe"
   },
-  "availability": "Immediately available",
-  "min_salary_usd_month": 2000,
-  "employment_types": ["full-time", "contract"],
-  "work_mode": "fully remote",
+  "availability": "Immediately",
+  "employment_types": [
+    "full-time",
+    "contract",
+    "part-time",
+    "freelance"
+  ],
+  "work_mode": "remote (Pakistan-eligible) > Lahore on-site/hybrid > relocation",
+  "salary": {
+    "min_usd_month_remote": 1200,
+    "min_pkr_month_local": 200000,
+    "min_usd_hour": 10,
+    "min_usd_fixed_price": 100,
+    "pkr_per_usd": 280,
+    "exempt_keywords": [
+      "government of the punjab",
+      "govt. of the punjab",
+      "punjab government",
+      "government of punjab",
+      "punjab public service commission",
+      "ppsc"
+    ]
+  },
+  "location_priority": [
+    "1. Remote roles open to Pakistan",
+    "2. Lahore on-site or hybrid",
+    "3. Other Pakistani cities: remote only",
+    "4. International remote that accepts Pakistan (NL, PL, DE, UK, UAE, KSA, rest of Europe, USA, Canada)",
+    "5. Roles with relocation (Europe preferred)"
+  ],
   "priority_titles": [
-    "Senior Full Stack Developer",
-    "Senior Node.js Developer",
-    "Senior Backend Engineer",
-    "Full Stack Software Engineer",
-    "React / Next.js Developer",
-    "AI Engineer",
-    "AI Automation Engineer",
-    "Technical Lead",
-    "Software Engineer (JavaScript/TypeScript)"
+    "Senior Full Stack Engineer",
+    "Tech Lead / Team Lead",
+    "Senior Node.js / Backend Engineer",
+    "MERN / MEAN Developer",
+    "React / Next.js Engineer",
+    "AI Engineer / AI Automation (agents, LLM, MCP)"
   ],
-  "interests": ["Backend Engineering", "FinTech", "Healthcare", "Trading", "Gaming", "AI"],
+  "secondary_titles": [
+    "Senior QA / SDET",
+    "Data Analyst / Data Scientist"
+  ],
+  "interests": [
+    "Payments",
+    "FinTech",
+    "E-commerce & logistics",
+    "Healthcare",
+    "Trading",
+    "Gaming",
+    "AI agents"
+  ],
   "skills": [
-    {"name": "Node.js",        "weight": 3, "aliases": ["node.js", "nodejs", "node js", "node"]},
-    {"name": "TypeScript",     "weight": 3, "aliases": ["typescript"]},
-    {"name": "JavaScript",     "weight": 2, "aliases": ["javascript", "ecmascript", "es6"]},
-    {"name": "React",          "weight": 3, "aliases": ["react", "react.js", "reactjs"]},
-    {"name": "Next.js",        "weight": 3, "aliases": ["next.js", "nextjs", "next js"]},
-    {"name": "NestJS",         "weight": 3, "aliases": ["nestjs", "nest.js"]},
-    {"name": "Express.js",     "weight": 2, "aliases": ["express.js", "expressjs", "express"]},
-    {"name": "Angular",        "weight": 2, "aliases": ["angular"]},
-    {"name": "MongoDB",        "weight": 2, "aliases": ["mongodb", "mongo", "mongoose"]},
-    {"name": "PostgreSQL",     "weight": 2, "aliases": ["postgresql", "postgres"]},
-    {"name": "Redis",          "weight": 1, "aliases": ["redis"]},
-    {"name": "GraphQL",        "weight": 2, "aliases": ["graphql", "apollo"]},
-    {"name": "REST APIs",      "weight": 1, "aliases": ["rest api", "restful", "rest apis"]},
-    {"name": "WebSockets",     "weight": 1, "aliases": ["websocket", "websockets", "socket.io", "real-time"]},
-    {"name": "AWS",            "weight": 2, "aliases": ["aws", "amazon web services"]},
-    {"name": "AWS Lambda",     "weight": 1, "aliases": ["lambda", "serverless"]},
-    {"name": "Elasticsearch",  "weight": 1, "aliases": ["elasticsearch", "opensearch"]},
-    {"name": "Docker",         "weight": 1, "aliases": ["docker", "container"]},
-    {"name": "CI/CD",          "weight": 1, "aliases": ["ci/cd", "github actions", "gitlab ci", "continuous integration"]},
-    {"name": "Microservices",  "weight": 1, "aliases": ["microservices", "microservice"]},
-    {"name": "LLM integration","weight": 2, "aliases": ["llm", "llms", "openai", "anthropic", "claude", "gpt", "langchain", "rag", "embeddings", "vector database"]},
-    {"name": "AI automation",  "weight": 1, "aliases": ["ai automation", "n8n", "agents", "agentic", "workflow automation"]}
+    {
+      "name": "Node.js",
+      "weight": 3,
+      "aliases": [
+        "node.js",
+        "nodejs",
+        "node js",
+        "node"
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "weight": 3,
+      "aliases": [
+        "typescript"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "weight": 2,
+      "aliases": [
+        "javascript",
+        "ecmascript",
+        "es6"
+      ]
+    },
+    {
+      "name": "NestJS",
+      "weight": 3,
+      "aliases": [
+        "nestjs",
+        "nest.js"
+      ]
+    },
+    {
+      "name": "React",
+      "weight": 3,
+      "aliases": [
+        "react",
+        "react.js",
+        "reactjs"
+      ]
+    },
+    {
+      "name": "React Native",
+      "weight": 2,
+      "aliases": [
+        "react native",
+        "react-native"
+      ]
+    },
+    {
+      "name": "Next.js",
+      "weight": 2,
+      "aliases": [
+        "next.js",
+        "nextjs",
+        "next js"
+      ]
+    },
+    {
+      "name": "Express.js",
+      "weight": 2,
+      "aliases": [
+        "express.js",
+        "expressjs",
+        "express"
+      ]
+    },
+    {
+      "name": "Angular",
+      "weight": 1,
+      "aliases": [
+        "angular"
+      ]
+    },
+    {
+      "name": "PostgreSQL",
+      "weight": 3,
+      "aliases": [
+        "postgresql",
+        "postgres"
+      ]
+    },
+    {
+      "name": "MongoDB",
+      "weight": 2,
+      "aliases": [
+        "mongodb",
+        "mongo",
+        "mongoose"
+      ]
+    },
+    {
+      "name": "GraphQL",
+      "weight": 2,
+      "aliases": [
+        "graphql",
+        "apollo"
+      ]
+    },
+    {
+      "name": "TypeORM / Prisma",
+      "weight": 1,
+      "aliases": [
+        "typeorm",
+        "prisma",
+        "orm"
+      ]
+    },
+    {
+      "name": "Redis",
+      "weight": 1,
+      "aliases": [
+        "redis"
+      ]
+    },
+    {
+      "name": "Elasticsearch",
+      "weight": 1,
+      "aliases": [
+        "elasticsearch",
+        "opensearch"
+      ]
+    },
+    {
+      "name": "SQL / SQL Server",
+      "weight": 1,
+      "aliases": [
+        "sql",
+        "sql server",
+        "mssql",
+        "t-sql"
+      ]
+    },
+    {
+      "name": "REST APIs",
+      "weight": 1,
+      "aliases": [
+        "rest api",
+        "restful",
+        "rest apis",
+        "api design"
+      ]
+    },
+    {
+      "name": "WebSockets",
+      "weight": 1,
+      "aliases": [
+        "websocket",
+        "websockets",
+        "socket.io",
+        "real-time"
+      ]
+    },
+    {
+      "name": "Microservices",
+      "weight": 2,
+      "aliases": [
+        "microservices",
+        "microservice",
+        "distributed systems"
+      ]
+    },
+    {
+      "name": "Message queues",
+      "weight": 1,
+      "aliases": [
+        "message queue",
+        "message queues",
+        "rabbitmq",
+        "kafka",
+        "sqs",
+        "bullmq",
+        "idempotency",
+        "idempotent",
+        "event-driven"
+      ]
+    },
+    {
+      "name": "Payments",
+      "weight": 2,
+      "aliases": [
+        "payments",
+        "payment integration",
+        "payment gateway",
+        "stripe",
+        "billing",
+        "invoicing",
+        "reconciliation",
+        "webhooks",
+        "webhook"
+      ]
+    },
+    {
+      "name": "Auth",
+      "weight": 1,
+      "aliases": [
+        "authentication",
+        "oauth",
+        "jwt",
+        "sso"
+      ]
+    },
+    {
+      "name": "Docker",
+      "weight": 1,
+      "aliases": [
+        "docker",
+        "container",
+        "containers"
+      ]
+    },
+    {
+      "name": "Kubernetes",
+      "weight": 1,
+      "aliases": [
+        "kubernetes",
+        "k8s"
+      ]
+    },
+    {
+      "name": "AWS",
+      "weight": 2,
+      "aliases": [
+        "aws",
+        "amazon web services",
+        "ec2",
+        "iam",
+        "secrets manager"
+      ]
+    },
+    {
+      "name": "Azure",
+      "weight": 1,
+      "aliases": [
+        "azure"
+      ]
+    },
+    {
+      "name": "Terraform",
+      "weight": 1,
+      "aliases": [
+        "terraform"
+      ]
+    },
+    {
+      "name": "CI/CD",
+      "weight": 1,
+      "aliases": [
+        "ci/cd",
+        "jenkins",
+        "github actions",
+        "gitlab ci",
+        "continuous integration"
+      ]
+    },
+    {
+      "name": "Turborepo",
+      "weight": 1,
+      "aliases": [
+        "turborepo",
+        "monorepo"
+      ]
+    },
+    {
+      "name": "Testing / TDD",
+      "weight": 2,
+      "aliases": [
+        "tdd",
+        "test-driven",
+        "jest",
+        "cypress",
+        "unit testing",
+        "e2e",
+        "end-to-end testing",
+        "api testing",
+        "test automation"
+      ]
+    },
+    {
+      "name": "Tailwind / MUI",
+      "weight": 1,
+      "aliases": [
+        "tailwind",
+        "tailwindcss",
+        "mui",
+        "material ui",
+        "material-ui"
+      ]
+    },
+    {
+      "name": "AI agents / LLM",
+      "weight": 2,
+      "aliases": [
+        "llm",
+        "llms",
+        "claude",
+        "anthropic",
+        "openai",
+        "gpt",
+        "ai agents",
+        "agentic",
+        "agents",
+        "mcp",
+        "model context protocol",
+        "llm integration",
+        "claude code",
+        "prompt engineering",
+        "ai integration"
+      ]
+    },
+    {
+      "name": "Compliance",
+      "weight": 1,
+      "aliases": [
+        "hipaa",
+        "pci",
+        "pci-dss",
+        "pci dss"
+      ]
+    },
+    {
+      "name": "Leadership",
+      "weight": 1,
+      "aliases": [
+        "team lead",
+        "tech lead",
+        "mentoring",
+        "mentor",
+        "code review",
+        "code reviews",
+        "technical design"
+      ]
+    }
   ],
-  "adjacent_skills": ["python", "kubernetes", "terraform", "vue", "mysql", "kafka", "rabbitmq", "gcp", "azure"],
-  "non_matching_stack": ["java", "spring", ".net", "c#", "php", "laravel", "ruby", "rails", "golang", "go developer", "rust", "kotlin", "swift", "ios", "android", "flutter", "scala", "elixir", "c++", "salesforce", "sap", "abap", "unity", "unreal", "embedded", "data scientist"],
-  "domain_keywords": ["fintech", "payments", "banking", "trading", "crypto", "exchange", "healthcare", "health tech", "healthtech", "medical", "gaming", "game", "igaming", "ai", "llm", "machine learning"]
+  "_no_experience_comment": "Skills the user does NOT have. Never claim them; answer 'no experience' honestly. They lower the score only when they are the job's main stack.",
+  "no_experience": [
+    "rag",
+    "vector search",
+    "vector database",
+    "embeddings",
+    "llmops",
+    "php",
+    "laravel",
+    "python (advanced)",
+    "blockchain",
+    "web3",
+    "solidity",
+    "c++",
+    ".net",
+    "machine learning"
+  ],
+  "adjacent_skills": [
+    "python",
+    "vue",
+    "mysql",
+    "gcp",
+    "go"
+  ],
+  "non_matching_stack": [
+    "java",
+    "spring",
+    ".net",
+    "c#",
+    "php",
+    "laravel",
+    "ruby",
+    "rails",
+    "golang",
+    "rust",
+    "kotlin",
+    "swift",
+    "ios",
+    "android",
+    "flutter",
+    "scala",
+    "elixir",
+    "c++",
+    "salesforce",
+    "sap",
+    "abap",
+    "unity",
+    "unreal",
+    "embedded",
+    "blockchain",
+    "solidity",
+    "web3",
+    "rag",
+    "llmops",
+    "pytorch",
+    "tensorflow",
+    "machine learning",
+    "ml engineer",
+    "mlops",
+    "data engineer",
+    "computer vision",
+    "nlp engineer"
+  ],
+  "domain_keywords": [
+    "fintech",
+    "payments",
+    "billing",
+    "banking",
+    "trading",
+    "exchange",
+    "healthcare",
+    "health tech",
+    "healthtech",
+    "medical",
+    "gaming",
+    "igaming",
+    "e-commerce",
+    "ecommerce",
+    "logistics",
+    "shipping",
+    "ai",
+    "llm",
+    "agents",
+    "mcp",
+    "copy trading",
+    "crypto exchange",
+    "binance",
+    "bybit",
+    "telehealth",
+    "patient",
+    "top-up",
+    "vouchers"
+  ]
 }

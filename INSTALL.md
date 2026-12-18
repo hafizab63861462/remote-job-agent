@@ -17,4 +17,9 @@ pip3 install --user certifi
 ```
 
 Optional, to keep history: `cd ~/projects/remote-job-agent && git init && git add -A && git commit -m "Remote job agent"`
-(`.gitignore` already keeps `data/`, `reports/`, `applications/` and `config/cv.md` private).
+(`.gitignore` already keeps `data/`, `reports/`, `applications/`, `config/me.md` and `config/master_resume.md` private).
+
+## Private files
+
+`config/me.md` and `config/master_resume.md` hold your personal facts and are gitignored. Copy them into
+`config/` of your local clone yourself (they are not in the GitHub repo).

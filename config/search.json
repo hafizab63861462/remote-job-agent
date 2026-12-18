@@ -35,7 +35,20 @@
     "llm",
     "programmer",
     "sde",
-    "swe"
+    "swe",
+    "mern",
+    "mean stack",
+    "team lead",
+    "qa",
+    "sdet",
+    "test automation",
+    "automation engineer",
+    "quality assurance",
+    "data analyst",
+    "data scientist",
+    "react native",
+    "nestjs",
+    "mcp"
   ],
   "title_exclude": [
     "sales",
@@ -53,7 +66,6 @@
     "writer",
     "content",
     "seo",
-    "director",
     "vp ",
     "vice president",
     "head of",
@@ -91,7 +103,8 @@
       "remote worldwide",
       "utc+5",
       "gmt+5",
-      "pkt"
+      "pkt",
+      "lahore"
     ],
     "likely": [
       "asia",
@@ -295,6 +308,46 @@
       "colorado",
       "california residents",
       "new york city residents"
+    ],
+    "pakistan_cities": [
+      "lahore",
+      "karachi",
+      "islamabad",
+      "rawalpindi",
+      "faisalabad",
+      "multan",
+      "peshawar",
+      "sialkot",
+      "gujranwala",
+      "quetta",
+      "hyderabad, pakistan"
+    ],
+    "home_city": "lahore",
+    "relocation_phrases": [
+      "relocation package",
+      "relocation support",
+      "relocation assistance",
+      "relocation bonus",
+      "help you relocate",
+      "visa sponsorship available",
+      "we sponsor visas",
+      "we offer visa sponsorship",
+      "visa support",
+      "sponsor your visa",
+      "work permit support",
+      "blue card"
+    ],
+    "relocation_negations": [
+      "no relocation",
+      "not offer relocation",
+      "unable to sponsor",
+      "cannot sponsor",
+      "no visa sponsorship",
+      "not able to sponsor",
+      "does not sponsor",
+      "will not sponsor",
+      "without sponsorship",
+      "sponsorship is not available"
     ]
   },
   "sources": {
@@ -388,16 +441,27 @@
   ],
   "_web_queries_comment": "Used by Claude (WebSearch) for sources without an open API: LinkedIn, Wellfound, company pages. Keep the list short: each query costs tokens.",
   "web_queries": {
+    "_comment": "Used by Claude via WebSearch for sources with no open API. Budget per daily run below.",
     "linkedin": [
-      "site:linkedin.com/jobs/view remote \"senior full stack\" (node OR react) worldwide",
-      "site:linkedin.com/jobs/view remote \"node.js\" developer \"anywhere\" OR \"worldwide\"",
-      "site:linkedin.com/jobs/view remote \"AI engineer\" typescript worldwide"
+      "site:linkedin.com/jobs/view remote \"senior full stack\" (node OR nestjs) (worldwide OR pakistan OR anywhere)",
+      "site:linkedin.com/jobs/view lahore (\"node.js\" OR nestjs OR \"team lead\") software engineer",
+      "site:linkedin.com/jobs/view remote \"AI engineer\" (agents OR MCP OR LLM) typescript"
     ],
-    "other": [
-      "site:wellfound.com/jobs remote full stack node react worldwide",
-      "\"hiring\" \"remote\" \"Pakistan\" senior node.js OR next.js developer",
-      "site:jobs.ashbyhq.com OR site:boards.greenhouse.io OR site:jobs.lever.co remote \"full stack\" typescript worldwide"
+    "pakistan": [
+      "site:rozee.pk (\"node.js\" OR nestjs OR \"full stack\") lahore",
+      "site:pk.indeed.com (\"node.js\" OR \"full stack\" OR \"team lead\") lahore",
+      "(site:punjab.gov.pk OR site:ppsc.gop.pk OR site:pitb.gov.pk) software engineer jobs"
     ],
-    "max_queries_per_run": 6
+    "freelance": [
+      "site:mercor.com OR site:work.mercor.com software engineer typescript",
+      "site:micro1.ai full stack OR node.js OR AI engineer",
+      "site:torre.ai remote full stack node.js"
+    ],
+    "ats": [
+      "(site:apply.workable.com OR site:breezy.hr) remote \"full stack\" (node OR nestjs) (worldwide OR pakistan OR anywhere)",
+      "(site:jobs.ashbyhq.com OR site:boards.greenhouse.io OR site:jobs.lever.co) remote (\"node.js\" OR nestjs) (worldwide OR pakistan OR \"EMEA\")",
+      "site:wellfound.com/jobs remote full stack node react worldwide"
+    ],
+    "max_queries_per_run": 8
   }
 }

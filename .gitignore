@@ -3,6 +3,10 @@ data/
 reports/
 applications/
 config/cv.md
+# private facts, contact details, form answers and master resume (never commit)
+config/me.md
+config/master_resume.md
+config/*.local.*
 __pycache__/
 *.pyc
 .DS_Store

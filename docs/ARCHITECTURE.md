@@ -16,8 +16,11 @@ remote-job-agent/
 ├── config/
 │   ├── profile.json             # you: skills (weighted), salary floor, titles, interests
 │   ├── search.json              # sources, filters, location rules, ATS companies, web queries
-│   └── cv.md                    # facts used for applications (fill the TODOs once)
-├── scripts/jobs.py              # CLI entry → scripts/jobagent/{sources,scoring,db,cli,util}.py
+│   ├── me.md                    # PRIVATE (gitignored): facts, contact, form/salary answers, rules
+│   └── master_resume.md         # PRIVATE (gitignored): master resume, never overwritten
+├── templates/                   # ATS-friendly resume + cover letter HTML templates
+├── scripts/jobs.py              # CLI entry → scripts/jobagent/{sources,scoring,ats,db,cli,util}.py
+├── scripts/to_pdf.sh            # HTML → PDF on macOS (Chrome headless or cupsfilter)
 ├── data/jobs.db                 # SQLite state (created on first run)
 ├── reports/YYYY-MM-DD.md        # daily results
 ├── applications/<id>-<slug>/    # drafts per job
@@ -48,10 +51,16 @@ Tip: start each day with a fresh session (`claude` in the folder, or `/clear`), 
 - `companies`: research cache (summary, careers URL, Pakistan hiring evidence, legitimacy).
 - `runs`: per-run counts and per-source results (spot broken feeds).
 
+Application tracker columns on `jobs`: `applied_on`, `resume_used`, `salary_asked`, `applied_via`, `follow_up_on`
+(added automatically to older databases). `status applied` refuses a second application to the same company + role.
+
 Statuses: `new → shortlisted → applied → interview → offer`, or `rejected / ignored / expired`;
 `filtered` = location-restricted / not remote (kept so it is never re-processed).
 
 ## Location eligibility logic (scripts/jobagent/scoring.py → classify_location)
+
+0. Pakistan first: Lahore (on-site, hybrid or remote) → **eligible**; other Pakistani city → eligible if remote,
+   excluded if on-site. Country-restricted or on-site roles abroad that offer relocation/visa → **relocation** tier.
 
 1. Not remote / hybrid → excluded.
 2. A restriction phrase ("US only", "must be located in the US", "authorized to work in the UK", "EU only",
