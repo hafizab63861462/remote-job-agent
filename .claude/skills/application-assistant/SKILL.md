@@ -26,8 +26,19 @@ Write ONE file there, `drafts.md`, with these sections:
    remote from Pakistan (UTC+5) and overlap hours they need.
 5. **CV tweaks**: 3-6 concrete edits (reorder skills, surface a relevant project, mirror JD keywords truthfully).
 6. **Recruiter / hiring-manager outreach**: LinkedIn connection note (≤300 chars) and a short follow-up (≤90 words).
-7. **Screening answers**: salary expectation (from profile minimum upward, in USD/month), notice period
-   ("immediately"), work authorization (remote contractor or via EOR; no visa sponsorship needed).
+7. **Screening answers**: use the confirmed answers below; work authorization (remote contractor or via EOR;
+   no visa sponsorship needed).
+
+## Confirmed screening answers (user, 2026-12-18; never state lower figures)
+
+- Current company: Walee (Associate Senior Team Lead, 07/2025 - Present).
+- Current salary: PKR 330,000 per month.
+- Notice period: Immediately. Reason if asked: current Walee contract is ending.
+- Expected salary, PKR-paid jobs: PKR 250,000 per month (will accept offers around this).
+- Expected salary, USD/foreign-currency jobs: USD 1,800-2,000 per month.
+- Hourly contract rate: USD 20/hr (user's deliberate choice, even when the posted range is higher).
+- No paid Microsoft 365 subscription; has used Claude Cowork.
+- Master resume: ~/Downloads/Abdullah_Resume.pdf (Dec 16, 2026). Tailored resumes: applications/_build/build_resumes.py.
 
 Voice: plain, specific, no buzzwords ("passionate", "synergy", "rockstar"), no em-dash overuse, no invented
 enthusiasm about things the JD doesn't say. Keep the user's voice. Mirror any tone they've approved before.
