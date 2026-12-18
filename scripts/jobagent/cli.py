@@ -5,6 +5,7 @@ unless asked for with `show <id>`.
 """
 import argparse
 import csv
+from datetime import timedelta
 import json
 import re
 import sys
@@ -62,10 +63,15 @@ def verify_url(url, cfg):
 
 def cmd_profile(args, profile, search):
     p = profile
-    print("PROFILE: %s | %s+ yrs | %s (%s) | %s" % (p["headline"], p["years_experience"], p["location"]["country"],
-                                                   p["location"]["timezone"], p["availability"]))
-    print("WANTS: %s | %s | min USD %s/month" % (p["work_mode"], "/".join(p["employment_types"]), p["min_salary_usd_month"]))
-    print("TITLES: " + "; ".join(p["priority_titles"]))
+    sal = p["salary"]
+    print("PROFILE: %s | %s yrs | %s, %s (%s) | available %s" % (p["headline"], p["years_experience"], p["location"]["city"],
+                                                   p["location"]["country"], p["location"]["timezone"], p["availability"]))
+    print("WANTS: %s | %s" % (p["work_mode"], "/".join(p["employment_types"])))
+    print("FLOORS: remote USD %s/mo | local PKR %s/mo | hourly > USD %s | fixed > USD %s | Punjab govt: any salary" % (
+        sal["min_usd_month_remote"], format(sal["min_pkr_month_local"], ","), sal["min_usd_hour"], sal["min_usd_fixed_price"]))
+    print("LOCATION PRIORITY: " + " | ".join(p["location_priority"]))
+    print("TITLES: " + "; ".join(p["priority_titles"]) + " | secondary: " + "; ".join(p["secondary_titles"]))
+    print("NO EXPERIENCE (never claim): " + ", ".join(p["no_experience"]))
     print("SKILLS: " + ", ".join(s["name"] for s in p["skills"]))
     print("INTERESTS: " + ", ".join(p["interests"]))
     r = search["run"]
@@ -279,15 +285,83 @@ def cmd_list(args, profile, search):
     print("%d rows" % len(rows))
 
 
+def _prior_application(con, row):
+    """Another job at the same company with the same normalised title already applied to?"""
+    from .scoring import norm_title
+    for r in con.execute("SELECT id,title,company,applied_on FROM jobs WHERE status IN ('applied','interview','offer') AND id!=?", (row["id"],)):
+        if norm_company(r["company"]) != norm_company(row["company"]):
+            continue
+        a, b = set(norm_title(r["title"]).split()), set(norm_title(row["title"]).split())
+        if a and b and len(a & b) / float(len(a | b)) >= 0.6:  # same role, reworded
+            return r
+    return None
+
+
 def cmd_status(args, profile, search):
     con = db.connect()
+    today = now_utc().date()
     for i in args.ids:
-        if not con.execute("SELECT 1 FROM jobs WHERE id=?", (i,)).fetchone():
+        row = con.execute("SELECT * FROM jobs WHERE id=?", (i,)).fetchone()
+        if not row:
             print("no job #%s" % i)
             continue
+        if args.status == "applied":
+            prev = _prior_application(con, row)
+            if prev and not args.force:
+                print("#%s NOT updated: already applied to #%d %s - %s on %s (no duplicate applications; --force to override)" % (
+                    i, prev["id"], prev["title"], prev["company"], prev["applied_on"]))
+                continue
+            fu = (today + timedelta(days=args.follow_up_days)).isoformat()
+            con.execute("UPDATE jobs SET applied_on=?, resume_used=COALESCE(?,resume_used), salary_asked=COALESCE(?,salary_asked), "
+                        "applied_via=COALESCE(?,applied_via), follow_up_on=? WHERE id=?",
+                        (today.isoformat(), args.resume, args.salary, args.via, fu, i))
+        elif args.follow_up:
+            con.execute("UPDATE jobs SET follow_up_on=? WHERE id=?", (args.follow_up, i))
         db.set_status(con, i, args.status, args.note)
-        print("#%s -> %s" % (i, args.status))
+        print("#%s -> %s%s" % (i, args.status, " (follow up %s)" % fu if args.status == "applied" else ""))
     con.commit()
+
+
+SHEET_COLS = ("id", "company", "title", "url", "applied_on", "status", "salary_asked", "resume_used", "follow_up_on", "applied_via", "notes")
+
+
+def cmd_sheet(args, profile, search):
+    """Application tracker: CSV for Excel/Numbers/Google Sheets + short console view."""
+    con = db.connect()
+    rows = con.execute("SELECT %s FROM jobs WHERE applied_on IS NOT NULL OR status IN ('applied','interview','offer','rejected') "
+                       "ORDER BY applied_on DESC, id DESC" % ",".join(SHEET_COLS)).fetchall()
+    out = REPORTS_DIR / "applications_tracker.csv"
+    REPORTS_DIR.mkdir(exist_ok=True)
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["ID", "Company", "Role", "Link", "Date applied", "Status", "Salary", "Resume used", "Follow-up date", "Applied via", "Notes"])
+        for r in rows:
+            w.writerow(list(r))
+    for r in rows[: args.limit]:
+        print("#%-4d %s | %s - %s | %s | follow-up %s" % (r["id"], r["applied_on"] or "-", r["title"][:40], r["company"][:22],
+                                                         r["status"], r["follow_up_on"] or "-"))
+    print("%d applications -> %s" % (len(rows), out.relative_to(REPORTS_DIR.parent)))
+
+
+def cmd_followups(args, profile, search):
+    con = db.connect()
+    today = now_utc().date().isoformat()
+    rows = con.execute("SELECT id,title,company,applied_on,follow_up_on,status FROM jobs WHERE status IN ('applied','interview') "
+                       "AND follow_up_on IS NOT NULL AND follow_up_on<=? ORDER BY follow_up_on", (today,)).fetchall()
+    for r in rows:
+        print("#%d %s - %s (%s %s, follow-up due %s)" % (r["id"], r["title"][:45], r["company"][:25], r["status"], r["applied_on"], r["follow_up_on"]))
+    print("%d follow-ups due" % len(rows))
+
+
+def cmd_ats(args, profile, search):
+    from .ats import ats_report
+    con = db.connect()
+    row = con.execute("SELECT title,company,description FROM jobs WHERE id=?", (args.id,)).fetchone()
+    if not row:
+        sys.exit("no job #%s" % args.id)
+    with open(args.resume, encoding="utf-8", errors="replace") as f:
+        resume = f.read()
+    print(ats_report(row["title"] + " " + (row["description"] or ""), resume, profile, target=args.target))
 
 
 def cmd_seen(args, profile, search):
@@ -413,7 +487,7 @@ def cmd_appdir(args, profile, search):
 
 def cmd_queries(args, profile, search):
     wq = search["web_queries"]
-    groups = [args.group] if args.group else ["linkedin", "other"]
+    groups = [args.group] if args.group else [k for k, v in wq.items() if isinstance(v, list)]
     for g in groups:
         for q in wq.get(g, []):
             print("%s: %s" % (g, q))
@@ -448,6 +522,19 @@ def main(argv=None):
     s.add_argument("status", choices=["new", "shortlisted", "applied", "interview", "offer", "rejected", "ignored", "expired"])
     s.add_argument("ids", type=int, nargs="+")
     s.add_argument("--note")
+    s.add_argument("--resume", help="resume file used (applied)")
+    s.add_argument("--salary", help="salary written on the form (applied)")
+    s.add_argument("--via", help="channel: LinkedIn Easy Apply, company site, email... (applied)")
+    s.add_argument("--follow-up-days", type=int, default=7)
+    s.add_argument("--follow-up", help="set follow-up date YYYY-MM-DD")
+    s.add_argument("--force", action="store_true", help="allow a second application to the same company+role")
+    s = sub.add_parser("sheet", help="application tracker (CSV + summary)")
+    s.add_argument("--limit", type=int, default=30)
+    sub.add_parser("followups", help="applications whose follow-up date is due")
+    s = sub.add_parser("ats", help="ATS keyword coverage of a resume vs a job (target 90+)")
+    s.add_argument("id", type=int)
+    s.add_argument("resume", help="resume file (.md/.html/.txt)")
+    s.add_argument("--target", type=int, default=90)
     s = sub.add_parser("seen", help="was this URL already processed?")
     s.add_argument("urls", nargs="+")
     s = sub.add_parser("verify")
@@ -464,7 +551,7 @@ def main(argv=None):
     s = sub.add_parser("appdir", help="create the drafts folder for a job")
     s.add_argument("id", type=int)
     s = sub.add_parser("queries", help="web-search queries for LinkedIn/Wellfound/etc")
-    s.add_argument("group", nargs="?", choices=["linkedin", "other"])
+    s.add_argument("group", nargs="?", help="linkedin | pakistan | freelance | ats")
     s = sub.add_parser("check-location", help="debug location eligibility")
     s.add_argument("text")
     s.add_argument("--jd")
@@ -472,4 +559,4 @@ def main(argv=None):
     profile, search = load_config()
     {"profile": cmd_profile, "run": cmd_run, "add": cmd_add, "show": cmd_show, "list": cmd_list, "status": cmd_status,
      "seen": cmd_seen, "verify": cmd_verify, "rescore": cmd_rescore, "company": cmd_company, "companies": cmd_companies,
-     "stats": cmd_stats, "export": cmd_export, "appdir": cmd_appdir, "queries": cmd_queries, "check-location": cmd_check_location}[args.cmd](args, profile, search)
+     "stats": cmd_stats, "export": cmd_export, "appdir": cmd_appdir, "queries": cmd_queries, "sheet": cmd_sheet, "followups": cmd_followups, "ats": cmd_ats, "check-location": cmd_check_location}[args.cmd](args, profile, search)

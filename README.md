@@ -24,17 +24,20 @@ and `data/jobs.db`.
 |---|---|
 | `Is #12 a good fit?` | score breakdown, gaps, eligibility evidence |
 | `Research company #12` | product, careers page, Pakistan hiring, legitimacy |
-| `Prepare application for #12` | match summary, gaps, message, cover letter, CV tweaks, outreach → `applications/` |
+| `Apply to #12` | tailored ATS resume (90+) + cover letter PDFs, form answers; submits only after your OK |
 | `Find LinkedIn recruiters for #12` | names/profile URLs from public results |
 | `Shortlist 12 15 18` / `I applied to #12` | status saved in SQLite |
-| `Show my pipeline` | `jobs.py stats` / `jobs.py list --status applied` |
+| `Show my applications` | tracker sheet → `reports/applications_tracker.csv` |
+| `What follow-ups are due?` | applications past their follow-up date |
 
 Nothing is ever submitted or sent without your explicit approval.
 
 ## One-time setup
 
 1. Install (see `INSTALL.md`). Needs only macOS's `python3` (3.9+) and Claude Code. No pip packages.
-2. Fill the `TODO`s in `config/cv.md` (real roles, dates, achievements). Drafts use only these facts.
+2. Put your private files in `config/` (gitignored, never committed): `config/me.md` (facts, contact, form and
+   salary answers, rules) and `config/master_resume.md` (master resume, never overwritten). Answer the
+   "Open questions" at the end of `me.md`.
 3. Optional: edit `config/profile.json` (skills/weights, salary floor) and `config/search.json` (sources, companies, location rules).
 4. Check feeds work: `python3 scripts/jobs.py companies --check` and `python3 scripts/jobs.py run`.
 
@@ -42,7 +45,8 @@ Nothing is ever submitted or sent without your explicit approval.
 
 `run [--hours 24] [--limit 10] [--source remoteok] [--no-verify]` · `add` (JSON on stdin) · `show <id> [--full]` ·
 `list [--status applied]` · `status <status> <ids…> [--note]` · `seen <url>` · `verify <ids>` · `rescore` ·
-`company set|show <name>` · `companies [--check]` · `queries` · `stats` · `export` · `appdir <id>` · `profile` ·
+`company set|show <name>` · `companies [--check]` · `queries [group]` · `stats` · `export` · `appdir <id>` · `profile` ·
+`sheet` · `followups` · `ats <id> <resume.html>` · `status applied <id> --resume … --salary … --via …` ·
 `check-location "<text>"`
 
 ## Docs

@@ -39,6 +39,6 @@ python3 -m unittest discover -s tests 2>&1 | tail -1
 python3 scripts/jobs.py stats >/dev/null && echo "Database ready: data/jobs.db"
 echo
 echo "Next:"
-echo "  1. Fill the TODOs in config/cv.md"
+echo "  1. Put config/me.md and config/master_resume.md (private, not in git) in config/"
 echo "  2. python3 scripts/jobs.py companies --check     # validate company career boards"
 echo "  3. cd \"$TARGET\" && claude     then type:  Find today's remote jobs"

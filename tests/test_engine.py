@@ -65,6 +65,52 @@ class LocationTests(unittest.TestCase):
         self.assertIn(got, ("not_remote", "restricted"))
 
 
+class ProfileRuleTests(unittest.TestCase):
+    """Rules from the user's job-search brief."""
+
+    def loc(self, location, jd="", remote=None, title="Senior Node.js Engineer"):
+        return classify_location({"location": location, "description": jd, "title": title, "remote": remote}, SEARCH)[0]
+
+    def test_location_priorities(self):
+        self.assertEqual(self.loc("Lahore, Pakistan (On-site)", remote=False), "eligible")
+        self.assertEqual(self.loc("Lahore - Hybrid"), "eligible")
+        self.assertEqual(self.loc("Karachi, Pakistan", remote=False), "not_remote")
+        self.assertEqual(self.loc("Karachi (Remote)"), "eligible")
+        self.assertEqual(self.loc("Berlin, Germany", "We offer a relocation package and visa sponsorship."), "relocation")
+        self.assertEqual(self.loc("Berlin, Germany", "Relocation package. We are unable to sponsor visas."), "restricted")
+        self.assertEqual(self.loc("Remote", "Must be authorized to work in the US. Relocation support."), "restricted")
+        self.assertEqual(self.loc("Anywhere in the World", title="Senior Software Engineer (Argentina)"), "restricted")
+
+    def test_salary_floors(self):
+        lahore = J(location="Lahore, Pakistan", description=JD_GOOD.replace("$4,000 - $6,000 per month", "PKR 150,000 - 180,000 per month"))
+        s = score_job(lahore, PROFILE, SEARCH)
+        self.assertEqual(s["breakdown"]["salary"], 0)
+        self.assertTrue(any("PKR 200,000" in f for f in s["flags"]), s["flags"])
+        s = score_job(J(location="Lahore", description=JD_GOOD.replace("$4,000 - $6,000 per month", "Rs. 250,000 per month")), PROFILE, SEARCH)
+        self.assertEqual(s["breakdown"]["salary"], 10)
+        s = score_job(J(description=JD_GOOD.replace("$4,000 - $6,000 per month", "$8/hour")), PROFILE, SEARCH)
+        self.assertTrue(any("hourly" in f for f in s["flags"]), s["flags"])
+        gov = J(company="PITB", location="Lahore", description=JD_GOOD.replace("$4,000 - $6,000 per month", "PKR 90,000 per month") + " Government of the Punjab.")
+        self.assertEqual(score_job(gov, PROFILE, SEARCH)["breakdown"]["salary"], 10)
+
+    def test_years_not_currency(self):
+        self.assertEqual(parse_salary_text("5 years 3 months of experience")[:2], (None, None))
+
+    def test_types_and_titles(self):
+        self.assertEqual(score_job(J(employment_type="part-time"), PROFILE, SEARCH)["breakdown"]["employment_type"], 5)
+        self.assertEqual(score_job(J(title="Senior SDET"), PROFILE, SEARCH)["breakdown"]["title_relevance"], 3)
+        self.assertEqual(score_job(J(title="MERN Stack Team Lead"), PROFILE, SEARCH)["breakdown"]["title_relevance"], 5)
+        self.assertLess(score_job(J(title="Senior Machine Learning Engineer", description="PyTorch, machine learning models, Python."), PROFILE, SEARCH)["score"], 55)
+
+    def test_ats(self):
+        from jobagent.ats import ats_report
+        out = ats_report("Node.js NestJS PostgreSQL Kafka and RAG pipelines, agile", "Node.js and NestJS with PostgreSQL. Agile.", PROFILE)
+        self.assertIn("80%", out.splitlines()[0])
+        self.assertIn("kafka", out)
+        self.assertIn("NO experience", out)
+        self.assertIn("rag", out.split("NO experience")[1])
+
+
 class SalaryTests(unittest.TestCase):
     def test_parse(self):
         self.assertEqual(parse_salary_text("Pay: $120k - $150k per year")[:2], (10000, 12500))
@@ -92,7 +138,7 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(score_job(J(location="USA only"), PROFILE, SEARCH)["score"], 0)
 
     def test_low_salary_flag(self):
-        s = score_job(J(description=JD_GOOD.replace("$4,000 - $6,000 per month", "$800 - $1,200 per month")), PROFILE, SEARCH)
+        s = score_job(J(description=JD_GOOD.replace("$4,000 - $6,000 per month", "$500 - $900 per month")), PROFILE, SEARCH)
         self.assertEqual(s["breakdown"]["salary"], 0)
         self.assertTrue(any("below" in f for f in s["flags"]))
 
@@ -178,7 +224,19 @@ class PipelineTests(unittest.TestCase):
             cli.main(["seen", "https://www.linkedin.com/jobs/view/123"])
             cli.main(["status", "shortlisted", "1", "--note", "great fit"])
             cli.main(["stats"])
+            cli.main(["status", "applied", "1", "--resume", "Hafiz_Abdullah_Resume.pdf", "--salary", "USD 2000", "--via", "company site"])
+            cli.main(["sheet"])
         out = buf.getvalue()
+        self.assertIn("follow up", out)
+        self.assertIn("1 applications", out)
+        # a second listing of the same role at the same company must not be marked applied twice
+        buf2 = io.StringIO()
+        with redirect_stdout(buf2):
+            cli.main(["add", "--json", json.dumps([J(title="Full Stack Engineer, Senior", company="Acme Ltd", url="https://jobs.acme.example/99", location="Pakistan")])])
+            rows = db.connect().execute("SELECT id FROM jobs WHERE url_canonical LIKE '%/99'").fetchall()
+            cli.main(["status", "applied", str(rows[0][0])] if rows else ["stats"])
+        self.assertTrue(rows, buf2.getvalue())
+        self.assertIn("NOT updated", buf2.getvalue())
         self.assertIn("ADDED 1", out)
         self.assertIn("seen #", out)
         self.assertIn("shortlisted", out)
