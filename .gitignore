@@ -1,0 +1,8 @@
+# personal state - keep out of any public repo
+data/
+reports/
+applications/
+config/cv.md
+__pycache__/
+*.pyc
+.DS_Store

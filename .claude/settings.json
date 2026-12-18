@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/jobs.py:*)",
+      "Bash(python3 -m unittest:*)",
+      "WebSearch",
+      "Read(./config/**)",
+      "Read(./.claude/skills/**)",
+      "Write(./applications/**)",
+      "Edit(./applications/**)"
+    ],
+    "deny": [
+      "Read(./data/**)"
+    ]
+  }
+}
